@@ -1,0 +1,92 @@
+import os
+from discord import app_commands
+
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+
+class LobbyModal(discord.ui.Modal, title="🎮 Create Among Us Lobby"):
+
+    map = discord.ui.TextInput(
+        label="Map",
+        placeholder="Example: The Skeld",
+        required=True,
+        max_length=50
+    )
+
+    time = discord.ui.TextInput(
+        label="Time",
+        placeholder="Example: RN",
+        required=True,
+        max_length=30
+    )
+
+    players = discord.ui.TextInput(
+        label="Players",
+        placeholder="Example: 2/15",
+        required=True,
+        max_length=10
+    )
+
+    code = discord.ui.TextInput(
+        label="Lobby Code",
+        placeholder="Example: VBKQSG",
+        required=True,
+        max_length=20
+    )
+
+    message = discord.ui.TextInput(
+        label="Message",
+        placeholder="Example: Join if you wanna play!",
+        required=False,
+        max_length=200
+    )
+
+    async def on_submit(self, interaction: discord.Interaction):
+
+        closing_message = self.message.value
+
+        if not closing_message:
+            closing_message = "fein fein fein fein!"
+
+        embed = discord.Embed(
+            title="📣 LOBBY!",
+            description=(
+                f"📍 **Map:** {self.map.value}\n"
+                f"⏰ **Time:** {self.time.value}\n"
+                f"👥 **Players:** {self.players.value}\n"
+                f"🎮 **Host:** {interaction.user.mention}\n"
+                f"🔢 **CODE:** `{self.code.value}`\n\n"
+                f"{closing_message}"
+            )
+        )
+
+        await interaction.response.send_message(embed=embed)
+
+
+class MyBot(discord.Client):
+
+    def __init__(self):
+        intents = discord.Intents.default()
+        super().__init__(intents=intents)
+        self.tree = app_commands.CommandTree(self)
+
+    async def setup_hook(self):
+        await self.tree.sync()
+
+    async def on_ready(self):
+        print(f"Bot is online as {self.user}")
+
+
+bot = MyBot()
+
+
+@bot.tree.command(
+    name="lobby",
+    description="Create an Among Us lobby"
+)
+async def lobby(interaction: discord.Interaction):
+
+    await interaction.response.send_modal(LobbyModal())
+
+
+bot.run(TOKEN)
